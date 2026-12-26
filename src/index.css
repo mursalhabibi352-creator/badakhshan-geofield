@@ -1,0 +1,310 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@layer base {
+  :root {
+    --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-fa: "Vazirmatn", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    --geo-rail: #133432;
+    --geo-rail-hover: #1b4442;
+    --geo-rail-surface: #1a413f;
+    --geo-canvas: #f6f7f6;
+    --geo-surface: #ffffff;
+    --geo-border: #e5e9e8;
+    --geo-ink: #142f2e;
+    --geo-muted: #617372;
+    --geo-teal: #143a39;
+    --geo-gold: #c89b3c;
+    --geo-rust: #9e3f33;
+    --geo-sage: #2e7d5b;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    background-color: #f6f7f6;
+    color: #142f2e;
+  }
+
+  html[lang="fa"],
+  html[lang="fa"] body,
+  html[lang="fa"] #root,
+  html[lang="fa"] .leaflet-container {
+    font-family: var(--font-fa);
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+.ltr-nums {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+html[dir="rtl"] .leaflet-popup-content {
+  text-align: right;
+  direction: rtl;
+}
+
+html[dir="rtl"] .leaflet-popup-close-button {
+  right: auto !important;
+  left: 4px !important;
+}
+
+/* Custom Leaflet overrides for crisp cartographic instrument styling */
+.leaflet-container {
+  font-family: var(--font-sans);
+  background: #f6f7f6;
+  cursor: grab;
+}
+
+.leaflet-container.drop-mode {
+  cursor: crosshair !important;
+}
+
+.leaflet-container:active {
+  cursor: grabbing;
+}
+
+.leaflet-control-scale-line {
+  background: rgba(19, 52, 50, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-top: none;
+  color: #f6f7f6;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  padding: 2px 6px;
+  line-height: 1.2;
+  border-radius: 0 0 4px 4px;
+  box-shadow: 0 2px 6px rgba(11, 30, 29, 0.25);
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(11, 30, 29, 0.22);
+  border: 1px solid #d7dfdd;
+  padding: 0;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.leaflet-popup-content {
+  margin: 0;
+  min-width: 240px;
+  max-width: 290px;
+}
+
+.leaflet-popup-close-button {
+  color: #cfe1df !important;
+  top: 7px !important;
+  right: 7px !important;
+  width: 22px !important;
+  height: 22px !important;
+  line-height: 20px !important;
+  border-radius: 6px;
+  font-size: 15px !important;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.leaflet-popup-close-button:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff !important;
+}
+
+html[dir="rtl"] .leaflet-popup-close-button {
+  right: auto !important;
+  left: 7px !important;
+}
+
+.leaflet-popup-tip {
+  box-shadow: none;
+  border: 1px solid #d7dfdd;
+}
+
+.leaflet-tooltip {
+  background: rgba(19, 52, 50, 0.94);
+  border: 1px solid rgba(200, 155, 60, 0.45);
+  color: #f6f7f6;
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 500;
+  box-shadow: 0 4px 12px rgba(11, 30, 29, 0.2);
+}
+
+.leaflet-tooltip-top::before {
+  border-top-color: rgba(19, 52, 50, 0.94);
+}
+
+.leaflet-tooltip-bottom::before {
+  border-bottom-color: rgba(19, 52, 50, 0.94);
+}
+
+.custom-poi-marker,
+.custom-gps-marker,
+.custom-mineral-marker,
+.custom-usgs-marker,
+.custom-peak-label,
+.custom-strike-dip {
+  background: transparent;
+  border: none;
+}
+
+/* Clean custom scrollbars for field console */
+.field-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.field-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.field-scroll::-webkit-scrollbar-thumb {
+  background: #cdd5d4;
+  border-radius: 3px;
+}
+
+.field-scroll::-webkit-scrollbar-thumb:hover {
+  background: #9aa7a5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  html,
+  body,
+  #root {
+    height: auto !important;
+    width: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+  }
+
+  .no-print,
+  .print\:hidden {
+    display: none !important;
+  }
+
+  #field-book-print-root {
+    position: static !important;
+    inset: auto !important;
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  #field-book-print-root .book-dialog-shell {
+    height: auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+
+  #field-book-print-root .book-scroll-body {
+    overflow: visible !important;
+    max-height: none !important;
+    height: auto !important;
+  }
+
+  .book-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .book-chapter {
+    break-before: page;
+    page-break-before: always;
+  }
+
+  #book-ch-1 {
+    break-before: auto;
+    page-break-before: auto;
+  }
+}
+
+/* Official-style Sign in with Google button */
+.gsi-material-button {
+  -moz-user-select: none;
+  -webkit-user-select: none;
+  -ms-user-select: none;
+  background-color: #ffffff;
+  border: 1px solid #747775;
+  border-radius: 8px;
+  box-sizing: border-box;
+  color: #1f1f1f;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Roboto', var(--font-sans), sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  height: 42px;
+  letter-spacing: 0.25px;
+  outline: none;
+  overflow: hidden;
+  padding: 0 16px;
+  position: relative;
+  text-align: center;
+  transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+  white-space: nowrap;
+}
+
+.gsi-material-button:hover:not(:disabled) {
+  box-shadow: 0 1px 2px 0 rgba(60, 64, 67, 0.3), 0 1px 3px 1px rgba(60, 64, 67, 0.15);
+  background-color: #f8fafd;
+}
+
+.gsi-material-button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.gsi-material-button-content-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.gsi-material-button-icon {
+  height: 18px;
+  width: 18px;
+  flex-shrink: 0;
+}
+
+

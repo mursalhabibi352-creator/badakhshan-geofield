@@ -1,0 +1,316 @@
+{
+  "entities": {
+    "PoiNote": {
+      "title": "PoiNote",
+      "description": "Geological point of interest field observation recorded in Badakhshan Province.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the geologist who owns this field note."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Short field note headline."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["outcrop", "mineral", "fault", "sample", "water_camp", "hazard"],
+          "description": "Field observation category."
+        },
+        "latitude": {
+          "type": "number",
+          "description": "WGS84 latitude (-90 to 90)."
+        },
+        "longitude": {
+          "type": "number",
+          "description": "WGS84 longitude (-180 to 180)."
+        },
+        "elevationM": {
+          "type": "number",
+          "description": "Elevation in meters (0 to 9000)."
+        },
+        "rockType": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Observed lithology or rock type."
+        },
+        "iugsClass": {
+          "type": "string",
+          "enum": [
+            "plutonic_igneous",
+            "volcanic_igneous",
+            "metamorphic",
+            "sedimentary",
+            "vein_hydrothermal"
+          ],
+          "description": "Optional standard IUGS rock class."
+        },
+        "iugsRockName": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Optional standardized IUGS rock name."
+        },
+        "mineralComposition": {
+          "type": "object",
+          "description": "Optional modal mineral percentage map (quartzPct, alkaliFeldsparPct, plagioclasePct, micaPct, amphibolePyroxenePct, calciteCarbonatePct, otherAccessoryPct; each 0-100)."
+        },
+        "strikeDeg": {
+          "type": "number",
+          "description": "Optional structural strike azimuth (0 to 360) or null."
+        },
+        "dipDeg": {
+          "type": "number",
+          "description": "Optional structural dip angle (0 to 90) or null."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Detailed geological field notes."
+        },
+        "district": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Badakhshan district or sector label."
+        },
+        "hasLocalPhoto": {
+          "type": "boolean",
+          "description": "Whether a photo attachment is stored locally in IndexedDB."
+        },
+        "createdAtMs": {
+          "type": "number",
+          "description": "Client offline capture timestamp in epoch ms."
+        },
+        "updatedAtMs": {
+          "type": "number",
+          "description": "Client offline edit timestamp in epoch ms."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on last update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "category",
+        "latitude",
+        "longitude",
+        "elevationM",
+        "rockType",
+        "notes",
+        "district",
+        "createdAtMs",
+        "updatedAtMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ExpeditionTrack": {
+      "title": "ExpeditionTrack",
+      "description": "Recorded GPS expedition track with summary telemetry and downsampled polyline.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Track title."
+        },
+        "distanceKm": {
+          "type": "number",
+          "description": "Total Haversine track distance in kilometers."
+        },
+        "elevationGainM": {
+          "type": "number",
+          "description": "Cumulative positive elevation gain in meters."
+        },
+        "elevationLossM": {
+          "type": "number",
+          "description": "Cumulative elevation loss in meters."
+        },
+        "maxElevM": {
+          "type": "number",
+          "description": "Maximum recorded elevation in meters."
+        },
+        "minElevM": {
+          "type": "number",
+          "description": "Minimum recorded elevation in meters."
+        },
+        "durationSec": {
+          "type": "number",
+          "description": "Elapsed duration in seconds."
+        },
+        "pointCount": {
+          "type": "number",
+          "description": "Total raw GPS fix count."
+        },
+        "summaryPoints": {
+          "type": "array",
+          "description": "Bounded downsampled array (max 120) of coordinate objects."
+        },
+        "createdAtMs": {
+          "type": "number",
+          "description": "Client recording start epoch ms."
+        },
+        "updatedAtMs": {
+          "type": "number",
+          "description": "Client last edit epoch ms."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on last update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "distanceKm",
+        "elevationGainM",
+        "elevationLossM",
+        "maxElevM",
+        "minElevM",
+        "durationSec",
+        "pointCount",
+        "summaryPoints",
+        "createdAtMs",
+        "updatedAtMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DiagnosisSession": {
+      "title": "DiagnosisSession",
+      "description": "Persisted multi-turn outcrop, rock, and vein diagnostic discussion with bounded message history.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the geologist who owns this discussion."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Auto-generated or custom short title of the diagnostic discussion."
+        },
+        "subject": {
+          "type": "string",
+          "enum": ["outcrop", "rock", "vein"],
+          "description": "Primary geological feature being diagnosed."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["needs_info", "preliminary", "confirmed"],
+          "description": "Current diagnostic confidence stage."
+        },
+        "primaryName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Localized name of identified outcrop, rock, or vein."
+        },
+        "primaryNameEn": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Standard English/IUGS rock or vein name."
+        },
+        "confidencePct": {
+          "type": "number",
+          "description": "Confidence percentage from 0 to 100."
+        },
+        "latitude": {
+          "type": "number",
+          "description": "Optional WGS84 latitude or null."
+        },
+        "longitude": {
+          "type": "number",
+          "description": "Optional WGS84 longitude or null."
+        },
+        "elevationM": {
+          "type": "number",
+          "description": "Optional elevation in meters (0 to 9000) or null."
+        },
+        "district": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Optional Badakhshan district or locality."
+        },
+        "messages": {
+          "type": "array",
+          "description": "Bounded array (max 40) of conversation turn objects (no base64 photos)."
+        },
+        "createdAtMs": {
+          "type": "number",
+          "description": "Client creation epoch ms."
+        },
+        "updatedAtMs": {
+          "type": "number",
+          "description": "Client last update epoch ms."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on last update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "subject",
+        "status",
+        "primaryName",
+        "primaryNameEn",
+        "confidencePct",
+        "district",
+        "messages",
+        "createdAtMs",
+        "updatedAtMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/poiNotes/{noteId}": {
+      "schema": { "$ref": "#/entities/PoiNote" },
+      "description": "User-owned geological point of interest notes synced from offline storage."
+    },
+    "/expeditionTracks/{trackId}": {
+      "schema": { "$ref": "#/entities/ExpeditionTrack" },
+      "description": "User-owned GPS expedition tracks with bounded summary coordinates."
+    },
+    "/diagnosticSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/DiagnosisSession" },
+      "description": "User-owned interactive outcrop, rock, and vein diagnostic discussions saved in memory."
+    }
+  }
+}

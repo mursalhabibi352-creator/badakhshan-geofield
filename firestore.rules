@@ -1,0 +1,231 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(ownerId) {
+      return isSignedIn() && request.auth.uid == ownerId;
+    }
+
+    function isValidLat(v) {
+      return v is number && v >= -90 && v <= 90;
+    }
+
+    function isValidLon(v) {
+      return v is number && v >= -180 && v <= 180;
+    }
+
+    function isValidElev(v) {
+      return v is number && v >= 0 && v <= 9000;
+    }
+
+    function isValidMineralPct(v) {
+      return v == null || (v is number && v >= 0 && v <= 100);
+    }
+
+    function isValidMineralComposition(comp) {
+      return comp == null || (
+        comp is map &&
+        comp.keys().hasOnly([
+          'quartzPct', 'alkaliFeldsparPct', 'plagioclasePct',
+          'micaPct', 'amphibolePyroxenePct', 'calciteCarbonatePct',
+          'otherAccessoryPct'
+        ]) &&
+        (!('quartzPct' in comp) || isValidMineralPct(comp.quartzPct)) &&
+        (!('alkaliFeldsparPct' in comp) || isValidMineralPct(comp.alkaliFeldsparPct)) &&
+        (!('plagioclasePct' in comp) || isValidMineralPct(comp.plagioclasePct)) &&
+        (!('micaPct' in comp) || isValidMineralPct(comp.micaPct)) &&
+        (!('amphibolePyroxenePct' in comp) || isValidMineralPct(comp.amphibolePyroxenePct)) &&
+        (!('calciteCarbonatePct' in comp) || isValidMineralPct(comp.calciteCarbonatePct)) &&
+        (!('otherAccessoryPct' in comp) || isValidMineralPct(comp.otherAccessoryPct))
+      );
+    }
+
+    function isValidPoiNote(data) {
+      return data.keys().hasAll([
+        'ownerId', 'title', 'category', 'latitude', 'longitude', 'elevationM',
+        'rockType', 'notes', 'district', 'createdAtMs', 'updatedAtMs',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId', 'title', 'category', 'latitude', 'longitude', 'elevationM',
+        'rockType', 'iugsClass', 'iugsRockName', 'mineralComposition',
+        'strikeDeg', 'dipDeg', 'notes', 'district', 'hasLocalPhoto',
+        'createdAtMs', 'updatedAtMs', 'createdAt', 'updatedAt'
+      ]) &&
+      data.ownerId is string && isValidId(data.ownerId) && data.ownerId == request.auth.uid &&
+      data.title is string && data.title.size() >= 2 && data.title.size() <= 120 &&
+      data.category in ['outcrop', 'mineral', 'fault', 'sample', 'water_camp', 'hazard'] &&
+      isValidLat(data.latitude) &&
+      isValidLon(data.longitude) &&
+      isValidElev(data.elevationM) &&
+      data.rockType is string && data.rockType.size() <= 80 &&
+      (!('iugsClass' in data) || data.iugsClass == null || data.iugsClass in ['plutonic_igneous', 'volcanic_igneous', 'metamorphic', 'sedimentary', 'vein_hydrothermal']) &&
+      (!('iugsRockName' in data) || data.iugsRockName == null || (data.iugsRockName is string && data.iugsRockName.size() <= 80)) &&
+      (!('mineralComposition' in data) || isValidMineralComposition(data.mineralComposition)) &&
+      (!('strikeDeg' in data) || data.strikeDeg == null || (data.strikeDeg is number && data.strikeDeg >= 0 && data.strikeDeg <= 360)) &&
+      (!('dipDeg' in data) || data.dipDeg == null || (data.dipDeg is number && data.dipDeg >= 0 && data.dipDeg <= 90)) &&
+      data.notes is string && data.notes.size() <= 2000 &&
+      data.district is string && data.district.size() <= 80 &&
+      (!('hasLocalPhoto' in data) || data.hasLocalPhoto is bool) &&
+      data.createdAtMs is number && data.createdAtMs >= 0 &&
+      data.updatedAtMs is number && data.updatedAtMs >= 0 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidExpeditionTrack(data) {
+      return data.keys().hasAll([
+        'ownerId', 'name', 'distanceKm', 'elevationGainM', 'elevationLossM',
+        'maxElevM', 'minElevM', 'durationSec', 'pointCount', 'summaryPoints',
+        'createdAtMs', 'updatedAtMs', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId', 'name', 'distanceKm', 'elevationGainM', 'elevationLossM',
+        'maxElevM', 'minElevM', 'durationSec', 'pointCount', 'summaryPoints',
+        'createdAtMs', 'updatedAtMs', 'createdAt', 'updatedAt'
+      ]) &&
+      data.ownerId is string && isValidId(data.ownerId) && data.ownerId == request.auth.uid &&
+      data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+      data.distanceKm is number && data.distanceKm >= 0 && data.distanceKm <= 5000 &&
+      data.elevationGainM is number && data.elevationGainM >= 0 && data.elevationGainM <= 100000 &&
+      data.elevationLossM is number && data.elevationLossM >= 0 && data.elevationLossM <= 100000 &&
+      data.maxElevM is number && data.maxElevM >= 0 && data.maxElevM <= 9000 &&
+      data.minElevM is number && data.minElevM >= 0 && data.minElevM <= 9000 &&
+      data.durationSec is number && data.durationSec >= 0 && data.durationSec <= 2592000 &&
+      data.pointCount is number && data.pointCount >= 0 && data.pointCount <= 100000 &&
+      data.summaryPoints is list && data.summaryPoints.size() <= 120 &&
+      (data.summaryPoints.size() == 0 || data.summaryPoints[0] is map) &&
+      data.createdAtMs is number && data.createdAtMs >= 0 &&
+      data.updatedAtMs is number && data.updatedAtMs >= 0 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    match /poiNotes/{noteId} {
+      allow get: if isValidId(noteId) && isOwner(existing().ownerId);
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+      allow create: if isVerifiedUser() &&
+        isValidId(noteId) &&
+        isValidPoiNote(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(noteId) &&
+        isValidPoiNote(incoming()) &&
+        isOwner(existing().ownerId) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().createdAtMs == existing().createdAtMs &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'latitude', 'longitude', 'elevationM',
+          'rockType', 'iugsClass', 'iugsRockName', 'mineralComposition',
+          'strikeDeg', 'dipDeg', 'notes', 'district',
+          'hasLocalPhoto', 'updatedAtMs', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser() && isValidId(noteId) && isOwner(existing().ownerId);
+    }
+
+    match /expeditionTracks/{trackId} {
+      allow get: if isValidId(trackId) && isOwner(existing().ownerId);
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+      allow create: if isVerifiedUser() &&
+        isValidId(trackId) &&
+        isValidExpeditionTrack(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(trackId) &&
+        isValidExpeditionTrack(incoming()) &&
+        isOwner(existing().ownerId) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().createdAtMs == existing().createdAtMs &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'updatedAtMs', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser() && isValidId(trackId) && isOwner(existing().ownerId);
+    }
+
+    function isValidDiagnosisSession(data) {
+      return data.keys().hasAll([
+        'ownerId', 'title', 'subject', 'status', 'primaryName', 'primaryNameEn',
+        'confidencePct', 'district', 'messages', 'createdAtMs', 'updatedAtMs',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId', 'title', 'subject', 'status', 'primaryName', 'primaryNameEn',
+        'confidencePct', 'latitude', 'longitude', 'elevationM', 'district',
+        'messages', 'createdAtMs', 'updatedAtMs', 'createdAt', 'updatedAt'
+      ]) &&
+      data.ownerId is string && isValidId(data.ownerId) && data.ownerId == request.auth.uid &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+      data.subject in ['outcrop', 'rock', 'vein'] &&
+      data.status in ['needs_info', 'preliminary', 'confirmed'] &&
+      data.primaryName is string && data.primaryName.size() <= 120 &&
+      data.primaryNameEn is string && data.primaryNameEn.size() <= 120 &&
+      data.confidencePct is number && data.confidencePct >= 0 && data.confidencePct <= 100 &&
+      (!('latitude' in data) || data.latitude == null || isValidLat(data.latitude)) &&
+      (!('longitude' in data) || data.longitude == null || isValidLon(data.longitude)) &&
+      (!('elevationM' in data) || data.elevationM == null || isValidElev(data.elevationM)) &&
+      data.district is string && data.district.size() <= 100 &&
+      data.messages is list && data.messages.size() <= 40 &&
+      (data.messages.size() == 0 || data.messages[0] is map) &&
+      data.createdAtMs is number && data.createdAtMs >= 0 &&
+      data.updatedAtMs is number && data.updatedAtMs >= 0 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    match /diagnosticSessions/{sessionId} {
+      allow get: if isValidId(sessionId) && isOwner(existing().ownerId);
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+      allow create: if isVerifiedUser() &&
+        isValidId(sessionId) &&
+        isValidDiagnosisSession(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(sessionId) &&
+        isValidDiagnosisSession(incoming()) &&
+        isOwner(existing().ownerId) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().createdAtMs == existing().createdAtMs &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'subject', 'status', 'primaryName', 'primaryNameEn',
+          'confidencePct', 'latitude', 'longitude', 'elevationM', 'district',
+          'messages', 'updatedAtMs', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser() && isValidId(sessionId) && isOwner(existing().ownerId);
+    }
+  }
+}

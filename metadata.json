@@ -1,0 +1,6 @@
+{
+  "name": "Badakhshan GeoField",
+  "description": "Offline-first geological field mapping, GPS tracking, satellite and topographic layers, and auto-syncing point of interest notes for Badakhshan Province.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
